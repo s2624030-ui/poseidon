@@ -3,7 +3,7 @@
 <head> 
     <meta charset="UTF-8"> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>�|�Z�C�h���h�Ёb�s����n�U�[�h�}�b�v�i���̈����Z�Łj</title> 
+    <title>ポセイドン防災｜行動基準ハザードマップ（情報の引き算版）</title> 
     <!-- Tailwind CSS --> 
     <script src="https://cdn.tailwindcss.com"></script> 
     <!-- Leaflet CSS --> 
@@ -18,14 +18,14 @@ splay=swap" rel="stylesheet">
             background-color: #f6f8fa; 
             color: #1f2937; 
         } 
-        /* �n�}�R���e�i */ 
+        /* 地図コンテナ */ 
         #map { 
             width: 100%; 
             height: 100%; 
             z-index: 10; 
             background-color: #e5e7eb; 
         } 
-        /* ���I�A�C�R���F�w��ً}���ꏊ�i�΂́u���v�j */ 
+        /* 厳選アイコン：指定緊急避難場所（緑の「避」） */ 
         .icon-shelter { 
             background-color: #16a34a; 
             color: #ffffff; 
@@ -37,7 +37,7 @@ splay=swap" rel="stylesheet">
             border: 2px solid #ffffff; 
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); 
         } 
-        /* ���I�A�C�R���F�A���_�[�p�X�����댯�ӏ��i�Ԃ́u�~�v�j */ 
+        /* 厳選アイコン：アンダーパス冠水危険箇所（赤の「×」） */ 
         .icon-underpass { 
             background-color: #ffffff; 
             color: #dc2626; 
@@ -49,7 +49,7 @@ splay=swap" rel="stylesheet">
             border: 2.5px solid #dc2626; 
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); 
         } 
-        /* �]���}�b�v��r�p�F�Ǘ��Ҍ����C���t���A�C�R�� */ 
+        /* 従来マップ比較用：管理者向けインフラアイコン */ 
         .icon-infra { 
             background-color: #475569; 
             color: #f8fafc; 
@@ -62,7 +62,7 @@ splay=swap" rel="stylesheet">
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); 
             white-space: nowrap; 
         } 
-        /* �s�s�����x���i�������ō����F���j */ 
+        /* 都市名ラベル（白縁取りで高視認性） */ 
         .city-label { 
             background: transparent; 
             border: none; 
@@ -79,14 +79,14 @@ splay=swap" rel="stylesheet">
                  0 0 4px rgba(255,255,255,0.95); 
             pointer-events: none; 
         } 
-        /* ���o�H�̔j���A�j���[�V���� */ 
+        /* 避難経路の破線アニメーション */ 
         @keyframes routeFlow { 
             to { stroke-dashoffset: -28; } 
         } 
         .evac-route-flow { 
             animation: routeFlow 1.8s linear infinite; 
         } 
-        /* ���ݒn�̃p���X�}�[�J�[ */ 
+        /* 現在地のパルスマーカー */ 
         .current-loc-marker { 
             position: relative; 
             width: 18px; 
@@ -130,12 +130,12 @@ splay=swap" rel="stylesheet">
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); 
             white-space: nowrap; 
         } 
-        /* �`�F�b�N���X�g�̃A�j���[�V���� */ 
+        /* チェックリストのアニメーション */ 
         .check-item input:checked + span { 
             text-decoration: line-through; 
             color: #6b7280; 
         } 
-        /* ����p�X�^�C���i��d�E�ʐM��Q�������ʂŊm�F�ł�����S���j */ 
+        /* 印刷用スタイル（停電・通信障害時も紙面で確認できる安心感） */ 
         @media print { 
             body { 
                 background-color: #ffffff !important; 
@@ -167,26 +167,26 @@ splay=swap" rel="stylesheet">
     </style> 
 </head> 
 <body class="min-h-screen flex flex-col"> 
-    <!-- ������̂ݕ\������鎆�ʗp�w�b�_�[ --> 
+    <!-- 印刷時のみ表示される紙面用ヘッダー --> 
     <div id="print-header" class="hidden p-4 border-b-2 border-slate-800 mb-3"> 
-        <h1 class="text-xl font-black text-slate-900">�|�Z�C�h���h�Ёb�s����n�U�[�h�}�b�v
-�i���ʕۑ��p�j</h1> 
+        <h1 class="text-xl font-black text-slate-900">ポセイドン防災｜行動基準ハザードマップ
+（紙面保存用）</h1> 
         <p class="text-xs text-slate-600 mt-1"> 
-            ���i�`0.5m�j�F�k�����\ �^ ��i0.5m�`3.0m�j�F1�K���v�E������� �^ ��
-�i3.0m�ȏ�j�F���O�̗����ނ� 
-            �@�b�@�΁u���v�F�w��ً}���ꏊ �^ �ԁu�~�v�F�A���_�[�p�X�i�����댯�ӏ��j 
+            黄（～0.5m）：徒歩避難が可能 ／ 橙（0.5m～3.0m）：1階水没・垂直避難 ／ 赤
+（3.0m以上）：事前の立ち退き 
+            　｜　緑「避」：指定緊急避難場所 ／ 赤「×」：アンダーパス（冠水危険箇所） 
         </p> 
     </div> 
-    <!-- �w�b�_�[�i��ʕ\���p�E�������������C�g�e�[�}�j --> 
+    <!-- ヘッダー（画面表示用・落ち着いたライトテーマ） --> 
     <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 
 shadow-sm"> 
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify
 between gap-3"> 
-            <!-- �u�����h�^�C�g�� --> 
+            <!-- ブランドタイトル --> 
             <div class="flex items-center gap-3"> 
                 <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center 
 justify-center shadow-sm flex-shrink-0"> 
-                    <!-- �g�Ə��̃V���v��SVG�A�C�R�� --> 
+                    <!-- 波と盾のシンプルSVGアイコン --> 
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" 
 viewBox="0 0 24 24"> 
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 
@@ -197,34 +197,34 @@ viewBox="0 0 24 24">
                 </div> 
                 <div> 
                     <h1 class="text-base sm:text-lg font-black text-slate-900 leading-tight"> 
-                        �|�Z�C�h���h�Ёb�s����n�U�[�h�}�b�v 
+                        ポセイドン防災｜行動基準ハザードマップ 
                     </h1> 
                     <p class="text-xs text-slate-500 font-medium"> 
-                        ���̈����Z�Łi�ЊQ���ɖ��킸������A�₳�����^���}�b�v�j 
+                        情報の引き算版（災害時に迷わず動ける、やさしい洪水マップ） 
                     </p> 
                 </div> 
             </div> 
-            <!-- ���̈����Z ���C���g�O���i��ă}�b�v vs �]���}�b�v�j --> 
+            <!-- 情報の引き算 メイントグル（提案マップ vs 従来マップ） --> 
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border
-slate-200" role="group" aria-label="�}�b�v�\�����[�h�ؑ�"> 
+slate-200" role="group" aria-label="マップ表示モード切替"> 
                 <button id="mode-proposed" onclick="setMapMode('proposed')" 
                     class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-lg 
 transition-all bg-blue-600 text-white shadow-sm"> 
-                    ��ă}�b�v�i�����Z�Łj 
+                    提案マップ（引き算版） 
                 </button> 
                 <button id="mode-classic" onclick="setMapMode('classic')" 
                     class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-lg 
 transition-all text-slate-600 hover:text-slate-900"> 
-                    �]���}�b�v�i��r�p�j 
+                    従来マップ（比較用） 
                 </button> 
             </div> 
-            <!-- �⏕�{�^���F�]���Ƃ̈Ⴂ�E��� --> 
+            <!-- 補助ボタン：従来との違い・印刷 --> 
             <div class="flex items-center gap-2"> 
                 <button onclick="openCompareModal()" 
                     class="px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white 
 border border-slate-300 rounded-xl hover:bg-slate-50 transition flex items-center 
 gap-1.5"> 
-                    <span>�]���Ƃ̈Ⴂ</span> 
+                    <span>従来との違い</span> 
                 </button> 
                 <button onclick="printHazardMap()" 
                     class="px-3 py-2 text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 
@@ -236,119 +236,119 @@ viewBox="0 0 24 24">
 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 
 2h-2M6 14h12v6H6v-6z"/> 
                     </svg> 
-                    <span class="hidden sm:inline">���̒n�}������p�ɂ���</span> 
-                    <span class="sm:hidden">���</span> 
+                    <span class="hidden sm:inline">この地図を印刷用にする</span> 
+                    <span class="sm:hidden">印刷</span> 
                 </button> 
             </div> 
         </div> 
-        <!-- ��B7�� �N�C�b�N�W�����v�o�[ --> 
+        <!-- 九州7県 クイックジャンプバー --> 
         <div class="border-t border-slate-100 bg-slate-50/80"> 
             <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x
 auto"> 
-                <span class="text-xs font-bold text-slate-500 mr-1 whitespace-nowrap">�n��
-�W�����v�F</span> 
+                <span class="text-xs font-bold text-slate-500 mr-1 whitespace-nowrap">地域
+ジャンプ：</span> 
                 <button onclick="jumpTo('oita')" class="pref-btn px-3 py-1 text-xs font-bold 
-rounded-full bg-blue-600 text-white whitespace-nowrap transition" data-pref="oita">�啪
-�s</button> 
+rounded-full bg-blue-600 text-white whitespace-nowrap transition" data-pref="oita">大分
+市</button> 
                 <button onclick="jumpTo('beppu')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="beppu">�ʕ{�s</button> 
+whitespace-nowrap transition" data-pref="beppu">別府市</button> 
                 <button onclick="jumpTo('nakatsu')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="nakatsu">���Îs</button> 
+whitespace-nowrap transition" data-pref="nakatsu">中津市</button> 
                 <button onclick="jumpTo('hita')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="hita">���c�s</button> 
+whitespace-nowrap transition" data-pref="hita">日田市</button> 
                 <button onclick="jumpTo('saiki')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="saiki">�����s</button> 
+whitespace-nowrap transition" data-pref="saiki">佐伯市</button> 
                 <button onclick="jumpTo('usuki')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="usuki">�P�n�s</button> 
+whitespace-nowrap transition" data-pref="usuki">臼杵市</button> 
                 <button onclick="jumpTo('taketa')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="taketa">�|�c�s</button> 
+whitespace-nowrap transition" data-pref="taketa">竹田市</button> 
                 <span class="text-slate-300 mx-0.5">|</span> 
                 <button onclick="jumpTo('fukuoka')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="fukuoka">����</button> 
+whitespace-nowrap transition" data-pref="fukuoka">福岡</button> 
                 <button onclick="jumpTo('saga')" class="pref-btn px-3 py-1 text-xs font-bold 
 rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="saga">����</button> 
+whitespace-nowrap transition" data-pref="saga">佐賀</button> 
                 <button onclick="jumpTo('nagasaki')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="nagasaki">����</button> 
+whitespace-nowrap transition" data-pref="nagasaki">長崎</button> 
                 <button onclick="jumpTo('kumamoto')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="kumamoto">�F�{</button> 
+whitespace-nowrap transition" data-pref="kumamoto">熊本</button> 
                 <button onclick="jumpTo('miyazaki')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="miyazaki">�{��</button> 
+whitespace-nowrap transition" data-pref="miyazaki">宮崎</button> 
                 <button onclick="jumpTo('kagoshima')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="kagoshima">������</button> 
+whitespace-nowrap transition" data-pref="kagoshima">鹿児島</button> 
                 <button onclick="jumpTo('kyushu')" class="pref-btn px-3 py-1 text-xs font
 bold rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 
-whitespace-nowrap transition" data-pref="kyushu">��B�S��</button> 
+whitespace-nowrap transition" data-pref="kyushu">九州全域</button> 
             </div> 
         </div> 
     </header> 
-    <!-- ���C���R���e���c --> 
+    <!-- メインコンテンツ --> 
     <main id="layout-main" class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid
 cols-1 lg:grid-cols-12 gap-4"> 
-        <!-- �n�}�G���A�i���F8�J�����j --> 
+        <!-- 地図エリア（左：8カラム） --> 
         <section id="map-wrapper" class="lg:col-span-8 relative rounded-2xl overflow
 hidden bg-white border border-slate-200 shadow-sm h-[58vh] lg:h-[calc(100vh-150px)] 
 min-h-[400px]"> 
             <div id="map"></div> 
         </section> 
-        <!-- �E�T�C�h�p�l���F�u�}��v�{�u�Ŋ����o�H�v�{�u���ǂ������H�v�s���J�[�h�i4�J
-�����j --> 
+        <!-- 右サイドパネル：「凡例」＋「最寄り避難経路」＋「今どう動く？」行動カード（4カ
+ラム） --> 
         <aside id="action-panel" class="lg:col-span-4 flex flex-col gap-4"> 
-            <!-- �n�}�̊O�Ɉړ������F�V���v���}��J�[�h --> 
+            <!-- 地図の外に移動した：シンプル凡例カード --> 
             <div id="legend-wrapper" class="bg-white rounded-2xl border border-slate-200 
 shadow-sm p-4"> 
                 <div id="legend-card"> 
                     <div class="flex items-center justify-between gap-2 mb-1.5"> 
-                        <div class="text-[11px] font-bold text-slate-500" id="legend-title">�}��F
-�s����3�i�K�i��ă}�b�v�j</div> 
+                        <div class="text-[11px] font-bold text-slate-500" id="legend-title">凡例：
+行動の3段階（提案マップ）</div> 
                         <button onclick="toggleLegend(false)" class="no-print text-[11px] font
 bold text-slate-400 hover:text-slate-700 px-1.5 py-0.5 rounded hover:bg-slate-100 
-transition" aria-label="�}������">�~ �B��</button> 
+transition" aria-label="凡例を閉じる">× 隠す</button> 
                     </div> 
                     <div class="space-y-1.5 text-xs font-semibold text-slate-800"> 
                         <div class="flex items-center gap-2"> 
                             <span class="w-4 h-4 rounded bg-[#facc15] border border
 yellow-500/40 flex-shrink-0"></span> 
-                            <span>���i�`0.5m�j�F�k�����\</span> 
+                            <span>黄（～0.5m）：徒歩避難が可能</span> 
                         </div> 
                         <div class="flex items-center gap-2"> 
                             <span class="w-4 h-4 rounded bg-[#fb923c] border border
 orange-500/40 flex-shrink-0"></span> 
-                            <span>��i0.5�`3.0m�j�F1�K���v�E�������</span> 
+                            <span>橙（0.5～3.0m）：1階水没・垂直避難</span> 
                         </div> 
                         <div class="flex items-center gap-2"> 
                             <span class="w-4 h-4 rounded bg-[#ef4444] border border
 red-600/40 flex-shrink-0"></span> 
-                            <span>�ԁi3.0m�ȏ�j�F���O�̗����ނ�</span> 
+                            <span>赤（3.0m以上）：事前の立ち退き</span> 
                         </div> 
                     </div> 
                     <div class="mt-2 pt-2 border-t border-slate-200 flex items-center gap-3 
 text-[11px] font-bold text-slate-700"> 
                         <div class="flex items-center gap-1.5"> 
                             <span class="inline-flex items-center justify-center w-5 h-5 rounded 
-bg-green-600 text-white text-[11px]">��</span> 
-                            <span>���ꏊ</span> 
+bg-green-600 text-white text-[11px]">避</span> 
+                            <span>避難場所</span> 
                         </div> 
                         <div class="flex items-center gap-1.5"> 
                             <span class="inline-flex items-center justify-center w-5 h-5 rounded
-full bg-white border-2 border-red-600 text-red-600 text-[12px]">�~</span> 
-                            <span>�����댯</span> 
+full bg-white border-2 border-red-600 text-red-600 text-[12px]">×</span> 
+                            <span>冠水危険</span> 
                         </div> 
                     </div> 
                     <div id="classic-legend-note" class="hidden mt-2 pt-2 border-t border
 slate-200 text-[11px] text-slate-600 font-medium"> 
-                        ���D�F�̃A�C�R���͊Ǘ��Ҍ����ݔ��i���h�q�ɁE�|���v��E���哙�j�ł��B 
+                        ※灰色のアイコンは管理者向け設備（水防倉庫・ポンプ場・水門等）です。 
                     </div> 
                     <div class="mt-2 pt-2 border-t border-slate-200 flex items-center justify
 between gap-2 no-print"> 
@@ -356,7 +356,7 @@ between gap-2 no-print">
 green-800"> 
                             <span class="inline-block w-5 h-1.5 rounded-full bg-[#16a34a] border 
 border-white shadow-xs"></span> 
-                            <span>���o�H�i�΂̐��j</span> 
+                            <span>避難経路（緑の線）</span> 
                         </div> 
                         <label class="inline-flex items-center cursor-pointer"> 
                             <input id="toggle-routes" type="checkbox" checked 
@@ -369,7 +369,7 @@ all peer-checked:bg-green-600"></div>
                         </label> 
                     </div> 
                 </div> 
-                <!-- �}�������Ƃ��ɕ\������ĕ\���{�^�� --> 
+                <!-- 凡例を閉じたときに表示する再表示ボタン --> 
                 <button id="legend-open-btn" onclick="toggleLegend(true)" class="no-print 
 hidden w-full py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-xl 
 transition flex items-center justify-center gap-1.5"> 
@@ -378,33 +378,33 @@ stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 
 12h16M4 18h10"/> 
                     </svg> 
-                    <span>�}���\��</span> 
+                    <span>凡例を表示</span> 
                 </button> 
             </div> 
-            <!-- �n�}�̊O�Ɉړ������F���[�h��ԃo�b�W & �Ŋ����o�H�J�[�h --> 
+            <!-- 地図の外に移動した：モード状態バッジ & 最寄り避難経路カード --> 
             <div id="route-summary-card" class="bg-white rounded-2xl border border
 slate-200 shadow-sm p-4"> 
                 <div class="flex items-center justify-between gap-2 mb-2"> 
                     <div class="flex items-center gap-1.5 text-xs font-black text-blue-700"> 
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> 
-                        <span>���ݒn����̍Ŋ����o�H</span> 
+                        <span>現在地からの最寄り避難経路</span> 
                     </div> 
                     <div id="mode-badge" class="no-print bg-blue-50 border border-blue-200 
 text-blue-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold"> 
-                        ���̈����Z�FON�i�Z�������̂݁j 
+                        情報の引き算：ON（住民向けのみ） 
                     </div> 
                 </div> 
                 <div id="nearest-shelter-name" class="text-sm font-black text-slate-900 
 leading-snug mb-1.5"> 
-                    �v�Z��... 
+                    計算中... 
                 </div> 
                 <div class="flex items-center gap-3 text-xs font-bold text-slate-700 mb-2.5"> 
-                    <span id="nearest-distance">���̂苗���F-- km</span> 
-                    <span id="nearest-walk" class="text-green-700">�k���ڈ��F��--��</span> 
+                    <span id="nearest-distance">道のり距離：-- km</span> 
+                    <span id="nearest-walk" class="text-green-700">徒歩目安：約--分</span> 
                 </div> 
                 <div id="underpass-warning" class="hidden mb-2.5 px-2.5 py-1.5 rounded-lg 
 bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 leading-snug"> 
-                    ���ӁF�o�H�̋߂��Ɋ����댯�ӏ��i�~�j������܂��B�I�񂵂Ă��������B 
+                    注意：経路の近くに冠水危険箇所（×）があります。迂回してください。 
                 </div> 
                 <button onclick="locateUser()" class="no-print w-full py-2 px-3 rounded-xl bg
 blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center 
@@ -414,85 +414,85 @@ viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 
 14v3M2 12h3m14 0h3m-8 4a4 4 0 100-8 4 4 0 000 8z"/> 
                     </svg> 
-                    <span>���ݒn���擾���Čo�H��\��</span> 
+                    <span>現在地を取得して経路を表示</span> 
                 </button> 
                 <div id="geo-status" class="no-print text-[11px] text-slate-500 mt-1.5 leading
 tight"> 
-                    ���n�}����N���b�N���Ă��u���ݒn�v��ύX�ł��܂� 
+                    ※地図上をクリックしても「現在地」を変更できます 
                 </div> 
             </div> 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 
 sm:p-5 flex-1 flex flex-col"> 
                 <div class="flex items-center justify-between mb-3"> 
                     <div> 
-                        <h2 class="text-base font-black text-slate-900">���ǂ������H</h2> 
-                        <p class="text-xs text-slate-500">�Z���̐F���^�b�v���čs�����m�F���܂���
-��</p> 
+                        <h2 class="text-base font-black text-slate-900">今どう動く？</h2> 
+                        <p class="text-xs text-slate-500">浸水の色をタップして行動を確認しましょ
+う</p> 
                     </div> 
                 </div> 
-                <!-- 3�i�K�^�b�v�{�^�� --> 
+                <!-- 3段階タップボタン --> 
                 <div class="grid grid-cols-3 gap-2 mb-4 no-print"> 
                     <button id="act-btn-yellow" onclick="selectActionLevel('yellow')" 
                         class="p-2.5 rounded-xl border-2 text-center transition-all bg-yellow-50 
 border-yellow-400 text-yellow-950 shadow-sm ring-2 ring-yellow-300"> 
-                        <div class="text-xs font-black">��</div> 
-                        <div class="text-[11px] font-bold mt-0.5">�`0.5m</div> 
+                        <div class="text-xs font-black">黄</div> 
+                        <div class="text-[11px] font-bold mt-0.5">～0.5m</div> 
                     </button> 
                     <button id="act-btn-orange" onclick="selectActionLevel('orange')" 
                         class="p-2.5 rounded-xl border-2 text-center transition-all bg-white 
 border-slate-200 text-slate-700 hover:bg-orange-50 hover:border-orange-300"> 
-                        <div class="text-xs font-black">��</div> 
-                        <div class="text-[11px] font-bold mt-0.5">0.5�`3.0m</div> 
+                        <div class="text-xs font-black">橙</div> 
+                        <div class="text-[11px] font-bold mt-0.5">0.5～3.0m</div> 
                     </button> 
                     <button id="act-btn-red" onclick="selectActionLevel('red')" 
                         class="p-2.5 rounded-xl border-2 text-center transition-all bg-white 
 border-slate-200 text-slate-700 hover:bg-red-50 hover:border-red-300"> 
-                        <div class="text-xs font-black">��</div> 
-                        <div class="text-[11px] font-bold mt-0.5">3.0m�ȏ�</div> 
+                        <div class="text-xs font-black">赤</div> 
+                        <div class="text-[11px] font-bold mt-0.5">3.0m以上</div> 
                     </button> 
                 </div> 
-                <!-- �I�𒆂̍s���K�C�h�J�[�h --> 
+                <!-- 選択中の行動ガイドカード --> 
                 <div id="action-guide-card" class="rounded-xl p-4 border bg-yellow-50 
 border-yellow-300 mb-4 transition-colors"> 
                     <div id="action-badge" class="inline-block px-2.5 py-0.5 rounded-full text
 [11px] font-black bg-yellow-400 text-yellow-950 mb-2"> 
-                        ���i�`0.5m�j�F�k�����\ 
+                        黄（～0.5m）：徒歩避難が可能 
                     </div> 
                     <h3 id="action-title" class="text-sm font-black text-slate-900 mb-1.5"> 
-                        �Â��Ȃ�O�E����������O�ɕ����Ĕ��� 
+                        暗くなる前・水が増える前に歩いて避難所へ 
                     </h3> 
                     <p id="action-desc" class="text-xs text-slate-700 leading-relaxed"> 
-                        �Ђ������x�̐󂢐Z���z��ł��B��������n�߂�O�ɁA�΂́u���v�}�[�N�̎w
-��ً}���ꏊ�֑��߂Ɉړ����܂��傤�B�A���_�[�p�X�i�~�j�͒ʂ�Ȃ��ł��������B 
+                        ひざ下程度の浅い浸水想定です。水が流れ始める前に、緑の「避」マークの指
+定緊急避難場所へ早めに移動しましょう。アンダーパス（×）は通らないでください。 
                     </p> 
                 </div> 
-                <!-- �C���^���N�e�B�u�����o���E�s���`�F�b�N���X�g --> 
+                <!-- インタラクティブ持ち出し・行動チェックリスト --> 
                 <div class="flex-1 flex flex-col"> 
                     <div class="flex items-center justify-between mb-2"> 
-                        <h4 class="text-xs font-black text-slate-700">�s���`�F�b�N���X�g</h4> 
+                        <h4 class="text-xs font-black text-slate-700">行動チェックリスト</h4> 
                         <span id="checklist-progress" class="text-[11px] font-bold text-blue-600 
-bg-blue-50 px-2 py-0.5 rounded-full">0 / 4 ����</span> 
+bg-blue-50 px-2 py-0.5 rounded-full">0 / 4 完了</span> 
                     </div> 
                     <div id="checklist-items" class="space-y-2 flex-1"> 
-                        <!-- JS�œ��I���� --> 
+                        <!-- JSで動的生成 --> 
                     </div> 
                     <button onclick="resetChecklist()" class="no-print mt-3 text-xs font-bold 
 text-slate-500 hover:text-slate-800 underline self-end"> 
-                        �`�F�b�N�����ׂĊO�� 
+                        チェックをすべて外す 
                     </button> 
                 </div> 
             </div> 
-            <!-- ���ʂŎc�����S���J�[�h --> 
+            <!-- 紙面で残す安心感カード --> 
             <div class="no-print bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs 
 text-blue-900 leading-relaxed"> 
-                <div class="font-black text-blue-950 mb-1">��d��ʐM��Q�ɔ�����</div> 
-                �E��́u���̒n�}������p�ɂ���v�������ƁA�{�^���⃁�j���[���B����<strong>��
-�ʕۑ��p���C�A�E�g</strong>�ň���EPDF�ۑ��ł��܂��B���ƒ�̗①�ɂ�h�Б܂ɓ���Ă���
-�ƈ��S�ł��B 
+                <div class="font-black text-blue-950 mb-1">停電や通信障害に備えて</div> 
+                右上の「この地図を印刷用にする」を押すと、ボタンやメニューを隠した<strong>紙
+面保存用レイアウト</strong>で印刷・PDF保存できます。ご家庭の冷蔵庫や防災袋に入れておく
+と安心です。 
             </div> 
         </aside> 
     </main> 
-    <!-- �u�]���Ƃ̈Ⴂ�v��r���[�_�� --> 
+    <!-- 「従来との違い」比較モーダル --> 
     <div id="compare-modal" class="no-print fixed inset-0 z-50 hidden items-center 
 justify-center bg-slate-900/50 backdrop-blur-xs p-4" 
 onclick="closeCompareModal(event)"> 
@@ -500,13 +500,13 @@ onclick="closeCompareModal(event)">
 w-full p-5 sm:p-6" onclick="event.stopPropagation()"> 
             <div class="flex items-start justify-between mb-4"> 
                 <div> 
-                    <h2 class="text-lg font-black text-slate-900">�]���̃n�U�[�h�}�b�v�Ƃ̈Ⴂ</
+                    <h2 class="text-lg font-black text-slate-900">従来のハザードマップとの違い</
 h2> 
-                    <p class="text-xs text-slate-500 mt-0.5">C�ǁu���ЊQ���~�߂��|�Z�C�h���`�[
-���v�̒�ĂɊ�Â��ύX�_</p> 
+                    <p class="text-xs text-slate-500 mt-0.5">C班「水災害を止めしポセイドンチー
+ム」の提案に基づく変更点</p> 
                 </div> 
                 <button onclick="closeCompareModal()" class="p-1.5 rounded-lg text
-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="����"> 
+slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="閉じる"> 
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" 
 viewBox="0 0 24 24"> 
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 
@@ -518,32 +518,32 @@ viewBox="0 0 24 24">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm"> 
                     <thead> 
                         <tr class="bg-slate-100 text-slate-700"> 
-                            <th class="p-3 font-black border-b border-slate-200">����</th> 
-                            <th class="p-3 font-bold border-b border-slate-200 text-slate-500">�]
-���̃}�b�v</th> 
+                            <th class="p-3 font-black border-b border-slate-200">項目</th> 
+                            <th class="p-3 font-bold border-b border-slate-200 text-slate-500">従
+来のマップ</th> 
                             <th class="p-3 font-black border-b border-slate-200 text-blue-700 
-bg-blue-50/70">��ă}�b�v�i�����Z�Łj</th> 
+bg-blue-50/70">提案マップ（引き算版）</th> 
                         </tr> 
                     </thead> 
                     <tbody class="divide-y divide-slate-200"> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�C���t���̖}��</td> 
-                            <td class="p-3 text-slate-600">���h�q�ɁE�|���v��E����E���ʋǁE�J��
-�������L��</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">�폜�i���ʁE��
-�ʂ��V���v�����j</td> 
+                            <td class="p-3 font-bold text-slate-800">インフラの凡例</td> 
+                            <td class="p-3 text-slate-600">水防倉庫・ポンプ場・水門・水位局・カメ
+ラ等を記載</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">削除（紙面・画
+面をシンプル化）</td> 
                         </tr> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�Z���[�̐F����</td> 
-                            <td class="p-3 text-slate-600">5�i�K �{ �Ɖ��|����</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">�s�����3�F
-�i���E��E�ԁj�֓���</td> 
+                            <td class="p-3 font-bold text-slate-800">浸水深の色分け</td> 
+                            <td class="p-3 text-slate-600">5段階 ＋ 家屋倒壊区域</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">行動基準の3色
+（黄・橙・赤）へ統合</td> 
                         </tr> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�ڈ�E�A�C�R��</td> 
-                            <td class="p-3 text-slate-600">�ׂ����{�݁E�������܂ő����\��</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">���ꏊ�i���j
-�Ɗ����댯�ӏ��i�~�j�Ɍ��I</td> 
+                            <td class="p-3 font-bold text-slate-800">目印・アイコン</td> 
+                            <td class="p-3 text-slate-600">細かい施設・等高線まで多数表示</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">避難場所（避）
+と冠水危険箇所（×）に厳選</td> 
                         </tr> 
                     </tbody> 
                 </table> 
@@ -552,11 +552,11 @@ bg-blue-50/70">��ă}�b�v�i�����Z�Łj</th>
                 <button onclick="setMapMode('classic'); closeCompareModal();" class="px-4 
 py-2 text-xs font-bold rounded-xl border border-slate-300 text-slate-700 hover:bg
 slate-50"> 
-                    �]���}�b�v�Ɣ�r���Ă݂� 
+                    従来マップと比較してみる 
                 </button> 
                 <button onclick="closeCompareModal()" class="px-4 py-2 text-xs font-bold 
 rounded-xl bg-blue-600 text-white hover:bg-blue-700"> 
-                    ���� 
+                    閉じる 
                 </button> 
             </div> 
         </div> 
@@ -564,7 +564,7 @@ rounded-xl bg-blue-600 text-white hover:bg-blue-700">
     <!-- Leaflet JS --> 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> 
     <script> 
-        // 1. �n�}�̏������i�啪�s���S�E���y�n���@ �W�F�n�}�j 
+        // 1. 地図の初期化（大分市中心・国土地理院 淡色地図） 
         const VIEWS = { 
             oita:      { center: [33.2382, 131.6126], zoom: 12 }, 
             beppu:     { center: [33.2794, 131.4911], zoom: 13 }, 
@@ -587,32 +587,32 @@ rounded-xl bg-blue-600 text-white hover:bg-blue-700">
             maxZoom: 18 
         }).setView(VIEWS.oita.center, VIEWS.oita.zoom); 
         L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { 
-            attribution: '�n�}�f�[�^: <a href="https://maps.gsi.go.jp/development/
-ichiran.html" target="_blank">���y�n���@</a>', 
+            attribution: '地図データ: <a href="https://maps.gsi.go.jp/development/
+ichiran.html" target="_blank">国土地理院</a>', 
             maxZoom: 18, 
             crossOrigin: true 
         }).addTo(map); 
-        // ���C���[�Ǘ� 
+        // レイヤー管理 
         const floodLayer = L.layerGroup().addTo(map); 
         const routeLayer = L.layerGroup().addTo(map); 
         const currentLocLayer = L.layerGroup().addTo(map); 
         const cityLabelLayer = L.layerGroup().addTo(map); 
         const shelterLayer = L.layerGroup().addTo(map); 
         const underpassLayer = L.layerGroup().addTo(map); 
-        const classicInfraLayer = L.layerGroup(); // �f�t�H���g��\���i�����Z�Łj 
-        // �S���E�����댯�ӏ��̔z��i���ݒn����̎����v�Z�p�j 
+        const classicInfraLayer = L.layerGroup(); // デフォルト非表示（引き算版） 
+        // 全避難所・冠水危険箇所の配列（現在地からの自動計算用） 
         const ALL_SHELTERS = []; 
         const ALL_UNDERPASSES = []; 
-        // ��B7���̐Z���z��E���E�����댯�ӏ��f�[�^ 
+        // 九州7県の浸水想定・避難所・冠水危険箇所データ 
         const DATA = [ 
             { 
-                �E��́u���̒n�}������p�ɂ���v�������ƁA�{�^���⃁�j���[���B����<strong>��
-�ʕۑ��p���C�A�E�g</strong>�ň���EPDF�ۑ��ł��܂��B���ƒ�̗①�ɂ�h�Б܂ɓ���Ă���
-�ƈ��S�ł��B 
+                右上の「この地図を印刷用にする」を押すと、ボタンやメニューを隠した<strong>紙
+面保存用レイアウト</strong>で印刷・PDF保存できます。ご家庭の冷蔵庫や防災袋に入れておく
+と安心です。 
             </div> 
         </aside> 
     </main> 
-    <!-- �u�]���Ƃ̈Ⴂ�v��r���[�_�� --> 
+    <!-- 「従来との違い」比較モーダル --> 
     <div id="compare-modal" class="no-print fixed inset-0 z-50 hidden items-center 
 justify-center bg-slate-900/50 backdrop-blur-xs p-4" 
 onclick="closeCompareModal(event)"> 
@@ -620,13 +620,13 @@ onclick="closeCompareModal(event)">
 w-full p-5 sm:p-6" onclick="event.stopPropagation()"> 
             <div class="flex items-start justify-between mb-4"> 
                 <div> 
-                    <h2 class="text-lg font-black text-slate-900">�]���̃n�U�[�h�}�b�v�Ƃ̈Ⴂ</
+                    <h2 class="text-lg font-black text-slate-900">従来のハザードマップとの違い</
 h2> 
-                    <p class="text-xs text-slate-500 mt-0.5">C�ǁu���ЊQ���~�߂��|�Z�C�h���`�[
-���v�̒�ĂɊ�Â��ύX�_</p> 
+                    <p class="text-xs text-slate-500 mt-0.5">C班「水災害を止めしポセイドンチー
+ム」の提案に基づく変更点</p> 
                 </div> 
                 <button onclick="closeCompareModal()" class="p-1.5 rounded-lg text
-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="����"> 
+slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="閉じる"> 
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" 
 viewBox="0 0 24 24"> 
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 
@@ -638,32 +638,32 @@ viewBox="0 0 24 24">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm"> 
                     <thead> 
                         <tr class="bg-slate-100 text-slate-700"> 
-                            <th class="p-3 font-black border-b border-slate-200">����</th> 
-                            <th class="p-3 font-bold border-b border-slate-200 text-slate-500">�]
-���̃}�b�v</th> 
+                            <th class="p-3 font-black border-b border-slate-200">項目</th> 
+                            <th class="p-3 font-bold border-b border-slate-200 text-slate-500">従
+来のマップ</th> 
                             <th class="p-3 font-black border-b border-slate-200 text-blue-700 
-bg-blue-50/70">��ă}�b�v�i�����Z�Łj</th> 
+bg-blue-50/70">提案マップ（引き算版）</th> 
                         </tr> 
                     </thead> 
                     <tbody class="divide-y divide-slate-200"> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�C���t���̖}��</td> 
-                            <td class="p-3 text-slate-600">���h�q�ɁE�|���v��E����E���ʋǁE�J��
-�������L��</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">�폜�i���ʁE��
-�ʂ��V���v�����j</td> 
+                            <td class="p-3 font-bold text-slate-800">インフラの凡例</td> 
+                            <td class="p-3 text-slate-600">水防倉庫・ポンプ場・水門・水位局・カメ
+ラ等を記載</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">削除（紙面・画
+面をシンプル化）</td> 
                         </tr> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�Z���[�̐F����</td> 
-                            <td class="p-3 text-slate-600">5�i�K �{ �Ɖ��|����</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">�s�����3�F
-�i���E��E�ԁj�֓���</td> 
+                            <td class="p-3 font-bold text-slate-800">浸水深の色分け</td> 
+                            <td class="p-3 text-slate-600">5段階 ＋ 家屋倒壊区域</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">行動基準の3色
+（黄・橙・赤）へ統合</td> 
                         </tr> 
                         <tr> 
-                            <td class="p-3 font-bold text-slate-800">�ڈ�E�A�C�R��</td> 
-                            <td class="p-3 text-slate-600">�ׂ����{�݁E�������܂ő����\��</td> 
-                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">���ꏊ�i���j
-�Ɗ����댯�ӏ��i�~�j�Ɍ��I</td> 
+                            <td class="p-3 font-bold text-slate-800">目印・アイコン</td> 
+                            <td class="p-3 text-slate-600">細かい施設・等高線まで多数表示</td> 
+                            <td class="p-3 font-bold text-blue-900 bg-blue-50/40">避難場所（避）
+と冠水危険箇所（×）に厳選</td> 
                         </tr> 
                     </tbody> 
                 </table> 
@@ -672,11 +672,11 @@ bg-blue-50/70">��ă}�b�v�i�����Z�Łj</th>
                 <button onclick="setMapMode('classic'); closeCompareModal();" class="px-4 
 py-2 text-xs font-bold rounded-xl border border-slate-300 text-slate-700 hover:bg
 slate-50"> 
-                    �]���}�b�v�Ɣ�r���Ă݂� 
+                    従来マップと比較してみる 
                 </button> 
                 <button onclick="closeCompareModal()" class="px-4 py-2 text-xs font-bold 
 rounded-xl bg-blue-600 text-white hover:bg-blue-700"> 
-                    ���� 
+                    閉じる 
                 </button> 
             </div> 
         </div> 
@@ -684,7 +684,7 @@ rounded-xl bg-blue-600 text-white hover:bg-blue-700">
     <!-- Leaflet JS --> 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> 
     <script> 
-        // 1. �n�}�̏������i�啪�s���S�E���y�n���@ �W�F�n�}�j 
+        // 1. 地図の初期化（大分市中心・国土地理院 淡色地図） 
         const VIEWS = { 
             oita:      { center: [33.2382, 131.6126], zoom: 12 }, 
             beppu:     { center: [33.2794, 131.4911], zoom: 13 }, 
@@ -707,137 +707,137 @@ rounded-xl bg-blue-600 text-white hover:bg-blue-700">
             maxZoom: 18 
         }).setView(VIEWS.oita.center, VIEWS.oita.zoom); 
         L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { 
-            attribution: '�n�}�f�[�^: <a href="https://maps.gsi.go.jp/development/
-ichiran.html" target="_blank">���y�n���@</a>', 
+            attribution: '地図データ: <a href="https://maps.gsi.go.jp/development/
+ichiran.html" target="_blank">国土地理院</a>', 
             maxZoom: 18, 
             crossOrigin: true 
         }).addTo(map); 
-        // ���C���[�Ǘ� 
+        // レイヤー管理 
         const floodLayer = L.layerGroup().addTo(map); 
         const routeLayer = L.layerGroup().addTo(map); 
         const currentLocLayer = L.layerGroup().addTo(map); 
         const cityLabelLayer = L.layerGroup().addTo(map); 
         const shelterLayer = L.layerGroup().addTo(map); 
         const underpassLayer = L.layerGroup().addTo(map); 
-        const classicInfraLayer = L.layerGroup(); // �f�t�H���g��\���i�����Z�Łj 
-        // �S���E�����댯�ӏ��̔z��i���ݒn����̎����v�Z�p�j 
+        const classicInfraLayer = L.layerGroup(); // デフォルト非表示（引き算版） 
+        // 全避難所・冠水危険箇所の配列（現在地からの自動計算用） 
         const ALL_SHELTERS = []; 
         const ALL_UNDERPASSES = []; 
-        // ��B7���̐Z���z��E���E�����댯�ӏ��f�[�^ 
+        // 九州7県の浸水想定・避難所・冠水危険箇所データ 
         const DATA = [ 
             { 
-id: 'oita', city: '�啪�s', lat: 33.2382, lng: 131.6126, 
+id: 'oita', city: '大分市', lat: 33.2382, lng: 131.6126, 
                 zones: [ 
-                    { lat: 33.235, lng: 131.622, r: 2200, level: 'red', label: '�ԁi3.0m�ȏ�j�F���O
-�̗����ނ�' }, 
-                    { lat: 33.245, lng: 131.608, r: 3400, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' }, 
-                    { lat: 33.225, lng: 131.595, r: 4200, level: 'yellow', label: '���i�`0.5m�j�F�k��
-���\' } 
+                    { lat: 33.235, lng: 131.622, r: 2200, level: 'red', label: '赤（3.0m以上）：事前
+の立ち退き' }, 
+                    { lat: 33.245, lng: 131.608, r: 3400, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' }, 
+                    { lat: 33.225, lng: 131.595, r: 4200, level: 'yellow', label: '黄（～0.5m）：徒歩
+避難が可能' } 
                 ], 
-                shelter: { name: '��F�����^�������i�w��ً}���ꏊ�j', lat: 33.2485, lng: 
+                shelter: { name: '大洲総合運動公園（指定緊急避難場所）', lat: 33.2485, lng: 
 131.6305 }, 
-                underpass: { name: '�啪�w��A���_�[�p�X�i�����댯�j', lat: 33.2305, lng: 
+                underpass: { name: '大分駅南アンダーパス（冠水危険）', lat: 33.2305, lng: 
 131.6065 }, 
                 infra: [ 
-                    { type: '���h�q��', lat: 33.242, lng: 131.618 }, 
-                    { type: '�|���v��', lat: 33.239, lng: 131.634 }, 
-                    { type: '����',     lat: 33.251, lng: 131.621 }, 
-                    { type: '���ʋ�',   lat: 33.231, lng: 131.628 }, 
-                    { type: '�Ď��J����', lat: 33.227, lng: 131.615 } 
+                    { type: '水防倉庫', lat: 33.242, lng: 131.618 }, 
+                    { type: 'ポンプ場', lat: 33.239, lng: 131.634 }, 
+                    { type: '水門',     lat: 33.251, lng: 131.621 }, 
+                    { type: '水位局',   lat: 33.231, lng: 131.628 }, 
+                    { type: '監視カメラ', lat: 33.227, lng: 131.615 } 
                 ] 
             }, 
             { 
-                id: 'fukuoka', city: '�����s', lat: 33.5902, lng: 130.4017, 
+                id: 'fukuoka', city: '福岡市', lat: 33.5902, lng: 130.4017, 
                 zones: [ 
-                    { lat: 33.592, lng: 130.412, r: 2500, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' }, 
-                    { lat: 33.585, lng: 130.395, r: 4000, level: 'yellow', label: '���i�`0.5m�j�F�k��
-���\' } 
+                    { lat: 33.592, lng: 130.412, r: 2500, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' }, 
+                    { lat: 33.585, lng: 130.395, r: 4000, level: 'yellow', label: '黄（～0.5m）：徒歩
+避難が可能' } 
                 ], 
-                shelter: { name: '�����s���̈��', lat: 33.6063, lng: 130.4150 }, 
-                underpass: { name: '�����w���ӃA���_�[�p�X', lat: 33.5880, lng: 130.4220 }, 
+                shelter: { name: '福岡市民体育館', lat: 33.6063, lng: 130.4150 }, 
+                underpass: { name: '博多駅周辺アンダーパス', lat: 33.5880, lng: 130.4220 }, 
                 infra: [ 
-                    { type: '���h�q��', lat: 33.599, lng: 130.408 }, 
-                    { type: '�|���v��', lat: 33.584, lng: 130.416 }, 
-                    { type: '���ʋ�',   lat: 33.595, lng: 130.390 } 
+                    { type: '水防倉庫', lat: 33.599, lng: 130.408 }, 
+                    { type: 'ポンプ場', lat: 33.584, lng: 130.416 }, 
+                    { type: '水位局',   lat: 33.595, lng: 130.390 } 
                 ] 
             }, 
             { 
-                id: 'saga', city: '����s', lat: 33.2494, lng: 130.2988, 
+                id: 'saga', city: '佐賀市', lat: 33.2494, lng: 130.2988, 
                 zones: [ 
-                    { lat: 33.248, lng: 130.300, r: 2800, level: 'red', label: '�ԁi3.0m�ȏ�j�F���O
-�̗����ނ�' }, 
-                    { lat: 33.260, lng: 130.290, r: 4200, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' } 
+                    { lat: 33.248, lng: 130.300, r: 2800, level: 'red', label: '赤（3.0m以上）：事前
+の立ち退き' }, 
+                    { lat: 33.260, lng: 130.290, r: 4200, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' } 
                 ], 
-                shelter: { name: 'SAGA�T�����C�Y�p�[�N', lat: 33.2740, lng: 130.2890 }, 
-                underpass: { name: '����w����n�����t��', lat: 33.2610, lng: 130.2970 }, 
+                shelter: { name: 'SAGAサンライズパーク', lat: 33.2740, lng: 130.2890 }, 
+                underpass: { name: '佐賀駅南口地下道付近', lat: 33.2610, lng: 130.2970 }, 
                 infra: [ 
-                    { type: '����',     lat: 33.238, lng: 130.310 }, 
-                    { type: '�|���v��', lat: 33.255, lng: 130.282 }, 
-                    { type: '�Ď��J����', lat: 33.245, lng: 130.295 } 
+                    { type: '水門',     lat: 33.238, lng: 130.310 }, 
+                    { type: 'ポンプ場', lat: 33.255, lng: 130.282 }, 
+                    { type: '監視カメラ', lat: 33.245, lng: 130.295 } 
                 ] 
             }, 
             { 
-                id: 'nagasaki', city: '����s', lat: 32.7503, lng: 129.8777, 
+                id: 'nagasaki', city: '長崎市', lat: 32.7503, lng: 129.8777, 
                 zones: [ 
-                    { lat: 32.755, lng: 129.872, r: 2200, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' }, 
-                    { lat: 32.745, lng: 129.882, r: 3500, level: 'yellow', label: '���i�`0.5m�j�F�k��
-���\' } 
+                    { lat: 32.755, lng: 129.872, r: 2200, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' }, 
+                    { lat: 32.745, lng: 129.882, r: 3500, level: 'yellow', label: '黄（～0.5m）：徒歩
+避難が可能' } 
                 ], 
-                shelter: { name: '���茧�������̈��', lat: 32.7712, lng: 129.8655 }, 
-                underpass: { name: '�Y��쉈�������댯�ӏ�', lat: 32.7620, lng: 129.8630 }, 
+                shelter: { name: '長崎県立総合体育館', lat: 32.7712, lng: 129.8655 }, 
+                underpass: { name: '浦上川沿い冠水危険箇所', lat: 32.7620, lng: 129.8630 }, 
                 infra: [ 
-                    { type: '���ʋ�',   lat: 32.760, lng: 129.874 }, 
-                    { type: '���h�q��', lat: 32.749, lng: 129.869 } 
+                    { type: '水位局',   lat: 32.760, lng: 129.874 }, 
+                    { type: '水防倉庫', lat: 32.749, lng: 129.869 } 
                 ] 
             }, 
             { 
-                id: 'kumamoto', city: '�F�{�s', lat: 32.8031, lng: 130.7079, 
+                id: 'kumamoto', city: '熊本市', lat: 32.8031, lng: 130.7079, 
                 zones: [ 
-                    { lat: 32.798, lng: 130.705, r: 2400, level: 'red', label: '�ԁi3.0m�ȏ�j�F���O
-�̗����ނ�' }, 
-                    { lat: 32.808, lng: 130.715, r: 3800, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' } 
+                    { lat: 32.798, lng: 130.705, r: 2400, level: 'red', label: '赤（3.0m以上）：事前
+の立ち退き' }, 
+                    { lat: 32.808, lng: 130.715, r: 3800, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' } 
                 ], 
-                shelter: { name: '�F�{�s�����̈��', lat: 32.7905, lng: 130.7330 }, 
-                underpass: { name: '���쉈���A���_�[�p�X', lat: 32.7980, lng: 130.7010 }, 
+                shelter: { name: '熊本市総合体育館', lat: 32.7905, lng: 130.7330 }, 
+                underpass: { name: '白川沿いアンダーパス', lat: 32.7980, lng: 130.7010 }, 
                 infra: [ 
-                    { type: '�|���v��', lat: 32.792, lng: 130.715 }, 
-                    { type: '�Ď��J����', lat: 32.806, lng: 130.699 }, 
-                    { type: '���h�q��', lat: 32.812, lng: 130.722 } 
+                    { type: 'ポンプ場', lat: 32.792, lng: 130.715 }, 
+                    { type: '監視カメラ', lat: 32.806, lng: 130.699 }, 
+                    { type: '水防倉庫', lat: 32.812, lng: 130.722 } 
                 ] 
             }, 
             { 
-                id: 'miyazaki', city: '�{��s', lat: 31.9077, lng: 131.4202, 
+                id: 'miyazaki', city: '宮崎市', lat: 31.9077, lng: 131.4202, 
                 zones: [ 
-                    { lat: 31.905, lng: 131.418, r: 2600, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' }, 
-                    { lat: 31.915, lng: 131.428, r: 3900, level: 'yellow', label: '���i�`0.5m�j�F�k��
-���\' } 
+                    { lat: 31.905, lng: 131.418, r: 2600, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' }, 
+                    { lat: 31.915, lng: 131.428, r: 3900, level: 'yellow', label: '黄（～0.5m）：徒歩
+避難が可能' } 
                 ], 
-                shelter: { name: '�{��s�����̈��', lat: 31.9180, lng: 131.4300 }, 
-                underpass: { name: '�嗄��k�݃A���_�[�p�X', lat: 31.9050, lng: 131.4120 }, 
+                shelter: { name: '宮崎市総合体育館', lat: 31.9180, lng: 131.4300 }, 
+                underpass: { name: '大淀川北岸アンダーパス', lat: 31.9050, lng: 131.4120 }, 
                 infra: [ 
-                    { type: '���ʋ�',   lat: 31.901, lng: 131.425 }, 
-                    { type: '����',     lat: 31.911, lng: 131.438 } 
+                    { type: '水位局',   lat: 31.901, lng: 131.425 }, 
+                    { type: '水門',     lat: 31.911, lng: 131.438 } 
                 ] 
             }, 
             { 
-                id: 'kagoshima', city: '�������s', lat: 31.5966, lng: 130.5571, 
+                id: 'kagoshima', city: '鹿児島市', lat: 31.5966, lng: 130.5571, 
                 zones: [ 
-                    { lat: 31.592, lng: 130.554, r: 2200, level: 'orange', label: '��i0.5�`3.0m�j�F
-1�K���v�E�������' }, 
-                    { lat: 31.600, lng: 130.562, r: 3600, level: 'yellow', label: '���i�`0.5m�j�F�k��
-���\' } 
+                    { lat: 31.592, lng: 130.554, r: 2200, level: 'orange', label: '橙（0.5～3.0m）：
+1階水没・垂直避難' }, 
+                    { lat: 31.600, lng: 130.562, r: 3600, level: 'yellow', label: '黄（～0.5m）：徒歩
+避難が可能' } 
                 ], 
-                shelter: { name: '�������A���[�i', lat: 31.6020, lng: 130.5380 }, 
-                underpass: { name: '�b�ː쉈�������댯�ӏ�', lat: 31.5880, lng: 130.5480 }, 
+                shelter: { name: '鹿児島アリーナ', lat: 31.6020, lng: 130.5380 }, 
+                underpass: { name: '甲突川沿い冠水危険箇所', lat: 31.5880, lng: 130.5480 }, 
                 infra: [ 
-                    { type: '�|���v��', lat: 31.586, lng: 130.561 }, 
-                    { type: '�Ď��J����', lat: 31.598, lng: 130.546 } 
+                    { type: 'ポンプ場', lat: 31.586, lng: 130.561 }, 
+                    { type: '監視カメラ', lat: 31.598, lng: 130.546 } 
                 ] 
             } 
         ]; 
@@ -848,19 +848,19 @@ id: 'oita', city: '�啪�s', lat: 33.2382, lng: 131.6126,
         }; 
         const shelterIcon = L.divIcon({ 
             className: 'icon-shelter', 
-            html: '��', 
+            html: '避', 
             iconSize: [28, 28], 
             iconAnchor: [14, 14] 
         }); 
         const underpassIcon = L.divIcon({ 
             className: 'icon-underpass', 
-            html: '�~', 
+            html: '×', 
             iconSize: [26, 26], 
             iconAnchor: [13, 13] 
         }); 
-        // �n�}�փf�[�^�`�� 
+        // 地図へデータ描画 
         DATA.forEach(item => { 
-            // �Z���z��G���A�i3�F�j 
+            // 浸水想定エリア（3色） 
             item.zones.forEach(z => { 
                 const c = LEVEL_COLOR[z.level]; 
                 L.circle([z.lat, z.lng], { 
@@ -871,12 +871,12 @@ fillColor: c.fill,
 fillOpacity: 0.38 
                 }).addTo(floodLayer).bindPopup( 
                     `<div class="text-xs font-sans"> 
-                        <div class="font-bold text-slate-900 mb-0.5">${item.city} ����</div> 
+                        <div class="font-bold text-slate-900 mb-0.5">${item.city} 周辺</div> 
                         <div>${z.label}</div> 
                     </div>` 
                 ); 
             }); 
-            // �s�s�����x�� 
+            // 都市名ラベル 
             L.marker([item.lat, item.lng], { 
                 icon: L.divIcon({ 
                     className: 'city-label', 
@@ -886,21 +886,21 @@ fillOpacity: 0.38
                 }), 
                 interactive: false 
             }).addTo(cityLabelLayer); 
-            // �w��ً}���ꏊ�i�΁u���v�j 
+            // 指定緊急避難場所（緑「避」） 
             L.marker([item.shelter.lat, item.shelter.lng], { icon: shelterIcon }) 
                 .addTo(shelterLayer) 
-                .bindPopup(`<div class="text-xs font-sans"><strong class="text-green-700">�w
-��ً}���ꏊ</strong><br>${item.shelter.name}</div>`); 
+                .bindPopup(`<div class="text-xs font-sans"><strong class="text-green-700">指
+定緊急避難場所</strong><br>${item.shelter.name}</div>`); 
             ALL_SHELTERS.push({ name: item.shelter.name, lat: item.shelter.lat, lng: 
 item.shelter.lng, area: item.city }); 
-            // �A���_�[�p�X�����댯�ӏ��i�ԁu�~�v�j 
+            // アンダーパス冠水危険箇所（赤「×」） 
             L.marker([item.underpass.lat, item.underpass.lng], { icon: underpassIcon }) 
                 .addTo(underpassLayer) 
-                .bindPopup(`<div class="text-xs font-sans"><strong class="text-red-600">����
-�댯�ӏ��i�ʍs���Ӂj</strong><br>${item.underpass.name}</div>`); 
+                .bindPopup(`<div class="text-xs font-sans"><strong class="text-red-600">冠水
+危険箇所（通行注意）</strong><br>${item.underpass.name}</div>`); 
             ALL_UNDERPASSES.push({ name: item.underpass.name, lat: item.underpass.lat, 
 lng: item.underpass.lng }); 
-            // �]���}�b�v��r�p�F�Ǘ��Ҍ����C���t���A�C�R�� 
+            // 従来マップ比較用：管理者向けインフラアイコン 
             item.infra.forEach(inf => { 
                 const w = inf.type.length * 11 + 10; 
                 L.marker([inf.lat, inf.lng], { 
@@ -911,37 +911,37 @@ lng: item.underpass.lng });
                         iconAnchor: [w / 2, 11] 
                     }) 
                 }).addTo(classicInfraLayer).bindPopup(`<div class="text-xs font
-sans"><strong>�Ǘ��Ҍ����ݔ��F${inf.type}</strong><br><span class="text-slate-500">���Z
-���̔��ɂ͒��ڕs�v�ȏ��</span></div>`); 
+sans"><strong>管理者向け設備：${inf.type}</strong><br><span class="text-slate-500">※住
+民の避難には直接不要な情報</span></div>`); 
             }); 
         }); 
-        // 2-2. �啪�����̎�v�w��ً}���ꏊ�i�ڍ׃��X�g�j 
+        // 2-2. 大分県内の主要指定緊急避難場所（詳細リスト） 
         const OITA_SHELTERS = [ 
-            { name: '�T�C�N���V���b�v�R�_�}��F�A���[�i', area: '�啪�s�t��', types: '�^���E�n
-�k�E�Ôg', lat: 33.2485, lng: 131.6305 }, 
-            { name: '�啪�s���חg���������{��', area: '�啪�s�חg��', types: '�^���E�n�k', lat: 
+            { name: 'サイクルショップコダマ大洲アリーナ', area: '大分市青葉町', types: '洪水・地
+震・津波', lat: 33.2485, lng: 131.6305 }, 
+            { name: '大分市立荷揚複合公共施設', area: '大分市荷揚町', types: '洪水・地震', lat: 
 33.2389, lng: 131.6097 }, 
-            { name: '�z���g�z�[���啪', area: '�啪�s���r��', types: '�^���E�n�k', lat: 33.2314, 
+            { name: 'ホルトホール大分', area: '大分市金池南', types: '洪水・地震', lat: 33.2314, 
 lng: 131.6061 }, 
-            { name: '�R���p���z�[��', area: '�啪�s�{����', types: '�^���E�n�k', lat: 33.2361, lng: 
+            { name: 'コンパルホール', area: '大分市府内町', types: '洪水・地震', lat: 33.2361, lng: 
 131.6099 }, 
-            { name: '�啪�s��ݎs���Z���^�[', area: '�啪�s��ݒ���', types: '�^���E�Ôg�E�n�k', 
+            { name: '大分市大在市民センター', area: '大分市大在中央', types: '洪水・津波・地震', 
 lat: 33.2412, lng: 131.7118 }, 
-{ name: '�啪�s��m�s�s���Z���^�[', area: '�啪�s��m�s��', types: '�^���E�y���E�n�k', 
+{ name: '大分市坂ノ市市民センター', area: '大分市坂ノ市南', types: '洪水・土砂・地震', 
 lat: 33.2330, lng: 131.7475 }, 
-            { name: '�ʕ{�s�����̈�فi�ׂ��ՃA���[�i�j', area: '�ʕ{�s�R��', types: '�^���E�y
-���E�n�k', lat: 33.2816, lng: 131.4917 }, 
-            { name: '�r�[�R���v���U', area: '�ʕ{�s�R�̎蒬', types: '�^���E�y���E�n�k', lat: 
+            { name: '別府市総合体育館（べっぷアリーナ）', area: '別府市青山町', types: '洪水・土
+砂・地震', lat: 33.2816, lng: 131.4917 }, 
+            { name: 'ビーコンプラザ', area: '別府市山の手町', types: '洪水・土砂・地震', lat: 
 33.2804, lng: 131.4848 }, 
-            { name: '�_�C�n�c��B�A���[�i', area: '���Îs���', types: '�^���E�n�k', lat: 33.5750, 
+            { name: 'ダイハツ九州アリーナ', area: '中津市大貞', types: '洪水・地震', lat: 33.5750, 
 lng: 131.2242 }, 
-            { name: '���c�s�����̈��', area: '���c�s�c��', types: '�^���E�y���E�n�k', lat: 
+            { name: '日田市総合体育館', area: '日田市田島', types: '洪水・土砂・地震', lat: 
 33.3266, lng: 130.9462 }, 
-            { name: '�����s�����̈��', area: '�����s������', types: '�^���E�Ôg�E�n�k', lat: 
+            { name: '佐伯市総合体育館', area: '佐伯市長島町', types: '洪水・津波・地震', lat: 
 32.9616, lng: 131.9038 }, 
-            { name: '�P�n�s�����', area: '�P�n�s�P�n', types: '�^���E�y���E�n�k', lat: 33.1241, 
+            { name: '臼杵市民会館', area: '臼杵市臼杵', types: '洪水・土砂・地震', lat: 33.1241, 
 lng: 131.8058 }, 
-            { name: '�|�c�s�����������z�[��', area: '�|�c�s�|�c', types: '�y���E�n�k', lat: 
+            { name: '竹田市立総合文化ホール', area: '竹田市竹田', types: '土砂・地震', lat: 
 32.9718, lng: 131.3976 } 
         ]; 
         OITA_SHELTERS.forEach(s => { 
@@ -950,18 +950,18 @@ lng: 131.8058 },
                 .bindPopup( 
                     `<div class="text-xs font-sans leading-relaxed"> 
                         <div class="inline-block px-1.5 py-0.5 rounded bg-green-100 text
-green-800 font-bold text-[10px] mb-1">�w��ً}���ꏊ</div> 
+green-800 font-bold text-[10px] mb-1">指定緊急避難場所</div> 
                         <div class="font-bold text-slate-900 text-sm">${s.name}</div> 
-                        <div class="text-slate-600 mt-0.5">�G���A�F${s.area}</div> 
-                        <div class="text-slate-700 font-semibold mt-0.5">�Ή��ЊQ�F${s.types}</
+                        <div class="text-slate-600 mt-0.5">エリア：${s.area}</div> 
+                        <div class="text-slate-700 font-semibold mt-0.5">対応災害：${s.types}</
 div> 
                     </div>` 
                 ); 
             ALL_SHELTERS.push({ name: s.name, lat: s.lat, lng: s.lng, area: s.area }); 
         }); 
-        // 2-3. ���ݒn����Ŋ����܂ł̓��I���[�g�v�Z���`�� 
-        let currentLocation = { lat: 33.2328, lng: 131.6067 }; // �����ʒu�F�啪�w���� 
-        // Haversine������2�_�Ԃ̒��������ikm�j���Z�o 
+        // 2-3. 現在地から最寄り避難所までの動的ルート計算＆描画 
+        let currentLocation = { lat: 33.2328, lng: 131.6067 }; // 初期位置：大分駅周辺 
+        // Haversine公式で2点間の直線距離（km）を算出 
         function haversineKm(lat1, lon1, lat2, lon2) { 
             const R = 6371; 
             const dLat = (lat2 - lat1) * Math.PI / 180; 
@@ -971,7 +971,7 @@ div>
                       Math.sin(dLon / 2) * Math.sin(dLon / 2); 
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); 
         } 
-        // �_�Ɛ����̍ŒZ�����ikm�j�̊ȈՌv�Z�i�A���_�[�p�X�ߐڌx���p�j 
+        // 点と線分の最短距離（km）の簡易計算（アンダーパス近接警告用） 
         function pointToSegmentKm(pLat, pLng, aLat, aLng, bLat, bLng) { 
             const dx = bLng - aLng; 
             const dy = bLat - aLat; 
@@ -987,7 +987,7 @@ div>
             currentLocation = { lat, lng }; 
             currentLocLayer.clearLayers(); 
             routeLayer.clearLayers(); 
-            // ���ݒn�p���X�}�[�J�[ 
+            // 現在地パルスマーカー 
             L.marker([lat, lng], { 
                 icon: L.divIcon({ 
                     className: 'current-loc-marker', 
@@ -998,21 +998,21 @@ div>',
                 }), 
                 zIndexOffset: 1000 
             }).addTo(currentLocLayer).bindPopup( 
-                `<div class="text-xs font-sans"><strong>���ݒn</strong><br><span 
-class="text-slate-500">�ܓx: ${lat.toFixed(4)} / �o�x: ${lng.toFixed(4)}</span></div>` 
+                `<div class="text-xs font-sans"><strong>現在地</strong><br><span 
+class="text-slate-500">緯度: ${lat.toFixed(4)} / 経度: ${lng.toFixed(4)}</span></div>` 
             ); 
-            // ���ݒn���x�� 
+            // 現在地ラベル 
             L.marker([lat, lng], { 
                 icon: L.divIcon({ 
                     className: 'current-loc-label', 
-                    html: '���ݒn', 
+                    html: '現在地', 
                     iconSize: [46, 18], 
                     iconAnchor: [23, -12] 
                 }), 
                 interactive: false, 
                 zIndexOffset: 1001 
             }).addTo(currentLocLayer); 
-            // �Ŋ��̎w��ً}���ꏊ������ 
+            // 最寄りの指定緊急避難場所を検索 
             let nearest = null; 
             let minDist = Infinity; 
             ALL_SHELTERS.forEach(s => { 
@@ -1023,16 +1023,16 @@ class="text-slate-500">�ܓx: ${lat.toFixed(4)} / �o�x: ${lng.toFixed(4)}</span><
                 } 
             }); 
             if (!nearest) return; 
-            // �T�}���[�J�[�h�i�������\���j 
-            document.getElementById('nearest-shelter-name').textContent = `�Ŋ��F$
+            // サマリーカード（検索中表示） 
+            document.getElementById('nearest-shelter-name').textContent = `最寄り：$
 {nearest.name}`; 
-            document.getElementById('nearest-distance').textContent = '���̂苗���F�v�Z
-��...'; 
-            document.getElementById('nearest-walk').textContent = '�k���ڈ��F�v�Z��...'; 
+            document.getElementById('nearest-distance').textContent = '道のり距離：計算
+中...'; 
+            document.getElementById('nearest-walk').textContent = '徒歩目安：計算中...'; 
             if (statusMsg) { 
                 document.getElementById('geo-status').textContent = statusMsg; 
             } 
-            // OSRM���JAPI�œ��Ȃ�̓k���ŒZ�o�H���擾 
+            // OSRM公開APIで道なりの徒歩最短経路を取得 
             const osrmUrl = `https://router.project-osrm.org/route/v1/foot/${lng},${lat};$
 {nearest.lng},${nearest.lat}?overview=full&geometries=geojson`; 
             fetch(osrmUrl) 
@@ -1046,7 +1046,7 @@ class="text-slate-500">�ܓx: ${lat.toFixed(4)} / �o�x: ${lng.toFixed(4)}</span><
                     renderEvacPolyline(coords, nearest, distKm, walkMin, false, lat, lng); 
                 }) 
                 .catch(() => { 
-                    // �ʐM���s���͒������[�g�փt�H�[���o�b�N 
+                    // 通信失敗時は直線ルートへフォールバック 
                     const coords = [[lat, lng], [nearest.lat, nearest.lng]]; 
                     const walkMin = Math.max(1, Math.round((minDist * 1000) / 80)); 
                     renderEvacPolyline(coords, nearest, minDist, walkMin, true, lat, lng); 
@@ -1055,7 +1055,7 @@ class="text-slate-500">�ܓx: ${lat.toFixed(4)} / �o�x: ${lng.toFixed(4)}</span><
         function renderEvacPolyline(coords, nearest, distKm, walkMin, isFallback, startLat, 
 startLng) { 
             routeLayer.clearLayers(); 
-            // �o�H��̃A���_�[�p�X�i�Ԃ́~�j�ߐڃ`�F�b�N�i250m�ȓ��j 
+            // 経路上のアンダーパス（赤の×）近接チェック（250m以内） 
             const nearbyUnderpass = ALL_UNDERPASSES.find(u => { 
                 for (let i = 0; i < coords.length - 1; i++) { 
                     if (pointToSegmentKm(u.lat, u.lng, coords[i][0], coords[i][1], coords[i + 1]
@@ -1065,15 +1065,15 @@ startLng) {
                 } 
                 return false; 
             }); 
-            const distLabel = isFallback ? `���������F${distKm.toFixed(2)} km` : `���̂�F$
+            const distLabel = isFallback ? `直線距離：${distKm.toFixed(2)} km` : `道のり：$
 {distKm.toFixed(2)} km`; 
             document.getElementById('nearest-distance').textContent = distLabel; 
-            document.getElementById('nearest-walk').textContent = `�k���ڈ��F��${walkMin}
-��`; 
+            document.getElementById('nearest-walk').textContent = `徒歩目安：約${walkMin}
+分`; 
             const warnEl = document.getElementById('underpass-warning'); 
             if (nearbyUnderpass) { 
-                warnEl.textContent = `���ӁF�o�H�t�߂Ɋ����댯�ӏ�
-�i${nearbyUnderpass.name}�j������܂��B�I�񂵂Ă��������B`; 
+                warnEl.textContent = `注意：経路付近に冠水危険箇所
+（${nearbyUnderpass.name}）があります。迂回してください。`; 
                 warnEl.classList.remove('hidden'); 
             } else { 
                 warnEl.classList.add('hidden'); 
@@ -1081,10 +1081,10 @@ startLng) {
             const popupHtml = 
                 `<div class="text-xs font-sans"> 
                     <div class="inline-block px-1.5 py-0.5 rounded bg-green-100 text
-green-800 font-bold text-[10px] mb-1">${isFallback ? '���ݒn����̔��o�H�i�����j' : '��
-�ݒn����̓��Ȃ�ŒZ�o�H'}</div> 
-                    <div class="font-bold text-slate-900">���ݒn �� ${nearest.name}</div> 
-                    <div class="text-slate-600 mt-0.5">${distLabel} �^ �k���ڈ��F��${walkMin}��
+green-800 font-bold text-[10px] mb-1">${isFallback ? '現在地からの避難経路（直線）' : '現
+在地からの道なり最短経路'}</div> 
+                    <div class="font-bold text-slate-900">現在地 → ${nearest.name}</div> 
+                    <div class="text-slate-600 mt-0.5">${distLabel} ／ 徒歩目安：約${walkMin}分
 </div> 
                 </div>`; 
             L.polyline(coords, { 
@@ -1111,7 +1111,7 @@ green-800 font-bold text-[10px] mb-1">${isFallback ? '���ݒn����̔��o�H�i����
                 interactive: false 
             }).addTo(routeLayer); 
         } 
-        // �}��̃I���E�I�t�ؑ� 
+        // 凡例のオン・オフ切替 
         function toggleLegend(show) { 
             const card = document.getElementById('legend-card'); 
             const openBtn = document.getElementById('legend-open-btn'); 
@@ -1123,33 +1123,33 @@ green-800 font-bold text-[10px] mb-1">${isFallback ? '���ݒn����̔��o�H�i����
                 openBtn.classList.remove('hidden'); 
             } 
         } 
-        // GPS�Ō��ݒn���擾 
+        // GPSで現在地を取得 
         function locateUser() { 
             const statusEl = document.getElementById('geo-status'); 
             if (!navigator.geolocation) { 
-                statusEl.textContent = '���g���̃u���E�U�͌��ݒn�擾�ɑΉ����Ă��܂���B�n�}
-���N���b�N���Č��ݒn���w��ł��܂��B'; 
+                statusEl.textContent = 'お使いのブラウザは現在地取得に対応していません。地図
+をクリックして現在地を指定できます。'; 
                 return; 
             } 
-            statusEl.textContent = '���ݒn���擾���Ă��܂�...'; 
+            statusEl.textContent = '現在地を取得しています...'; 
             navigator.geolocation.getCurrentPosition( 
                 pos => { 
                     const { latitude, longitude } = pos.coords; 
-                    drawRouteFromCurrentLocation(latitude, longitude, 'GPS�Ō��ݒn���擾����
-�����B'); 
+                    drawRouteFromCurrentLocation(latitude, longitude, 'GPSで現在地を取得しま
+した。'); 
                     map.flyTo([latitude, longitude], 14, { duration: 0.7 }); 
                 }, 
                 () => { 
-                    statusEl.textContent = '���ݒn���擾�ł��܂���ł����B�n�}����N���b�N����
-���ݒn���w��ł��܂��B'; 
+                    statusEl.textContent = '現在地を取得できませんでした。地図上をクリックして
+現在地を指定できます。'; 
                 }, 
                 { enableHighAccuracy: true, timeout: 8000 } 
             ); 
         } 
-        // �n�}��̃N���b�N�i�^�b�v�j�Ō��ݒn��C�ӕύX���A�����Ɍo�H���Čv�Z 
+        // 地図上のクリック（タップ）で現在地を任意変更し、即座に経路を再計算 
         map.on('click', e => { 
-            drawRouteFromCurrentLocation(e.latlng.lat, e.latlng.lng, '�n�}�N���b�N�Ō��ݒn��
-�X�V���܂����B'); 
+            drawRouteFromCurrentLocation(e.latlng.lat, e.latlng.lng, '地図クリックで現在地を
+更新しました。'); 
         }); 
         function toggleRoutes(show) { 
             if (show) { 
@@ -1158,7 +1158,7 @@ green-800 font-bold text-[10px] mb-1">${isFallback ? '���ݒn����̔��o�H�i����
                 if (map.hasLayer(routeLayer)) map.removeLayer(routeLayer); 
             } 
         } 
-        // 3. �u��ă}�b�v�i�����Z�Łj�v�́u�]���}�b�v�i��r�p�j�v�ؑ� 
+        // 3. 「提案マップ（引き算版）」⇔「従来マップ（比較用）」切替 
         function setMapMode(mode) { 
             const btnProp = document.getElementById('mode-proposed'); 
             const btnClas = document.getElementById('mode-classic'); 
@@ -1171,25 +1171,25 @@ rounded-lg transition-all bg-blue-600 text-white shadow-sm';
                 btnClas.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold 
 rounded-lg transition-all text-slate-600 hover:text-slate-900'; 
                 if (map.hasLayer(classicInfraLayer)) map.removeLayer(classicInfraLayer); 
-                legendTitle.textContent = '�}��F�s����3�i�K�i��ă}�b�v�j'; 
+                legendTitle.textContent = '凡例：行動の3段階（提案マップ）'; 
                 classicNote.classList.add('hidden'); 
                 badge.className = 'no-print bg-blue-50 border border-blue-200 text
 blue-800 px-2.5 py-0.5 rounded-full text-[11px] font-bold'; 
-                badge.textContent = '���̈����Z�FON�i�Z�������̂݁j'; 
+                badge.textContent = '情報の引き算：ON（住民向けのみ）'; 
             } else { 
                 btnClas.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold 
 rounded-lg transition-all bg-slate-700 text-white shadow-sm'; 
                 btnProp.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold 
 rounded-lg transition-all text-slate-600 hover:text-slate-900'; 
                 if (!map.hasLayer(classicInfraLayer)) map.addLayer(classicInfraLayer); 
-                legendTitle.textContent = '�}��F�]���}�b�v�i��r�p�j'; 
+                legendTitle.textContent = '凡例：従来マップ（比較用）'; 
                 classicNote.classList.remove('hidden'); 
                 badge.className = 'no-print bg-slate-800 text-white px-2.5 py-0.5 rounded
 full text-[11px] font-bold'; 
-                badge.textContent = '��r�\���F�Ǘ��Ҍ����ݔ���ǉ���'; 
+                badge.textContent = '比較表示：管理者向け設備を追加中'; 
             } 
         } 
-        // 4. ��B7���N�C�b�N�W�����v 
+        // 4. 九州7県クイックジャンプ 
         function jumpTo(prefKey) { 
             const target = VIEWS[prefKey]; 
             if (!target) return; 
@@ -1203,54 +1203,54 @@ whitespace-nowrap transition'
 border border-slate-200 hover:bg-slate-100 whitespace-nowrap transition'; 
             }); 
         } 
-        // 5. �u���ǂ������H�v�s���J�[�h���`�F�b�N���X�g 
+        // 5. 「今どう動く？」行動カード＆チェックリスト 
         const ACTION_GUIDES = { 
             yellow: { 
-                badge: '���i�`0.5m�j�F�k�����\', 
+                badge: '黄（～0.5m）：徒歩避難が可能', 
                 badgeClass: 'bg-yellow-400 text-yellow-950', 
                 cardClass: 'bg-yellow-50 border-yellow-300', 
                 btnActiveClass: 'bg-yellow-50 border-yellow-400 text-yellow-950 shadow-sm 
 ring-2 ring-yellow-300', 
-                title: '�Â��Ȃ�O�E����������O�ɕ����Ĕ���', 
-                desc: '�Ђ������x�̐󂢐Z���z��ł��B��������n�߂�O�ɁA�΂́u���v�}�[�N�̎w
-��ً}���ꏊ�֑��߂Ɉړ����܂��傤�B�A���_�[�p�X�i�~�j�͒ʂ�Ȃ��ł��������B', 
+                title: '暗くなる前・水が増える前に歩いて避難所へ', 
+                desc: 'ひざ下程度の浅い浸水想定です。水が流れ始める前に、緑の「避」マークの指
+定緊急避難場所へ早めに移動しましょう。アンダーパス（×）は通らないでください。', 
                 checks: [ 
-                    '�����₷���X�j�[�J�[�i���C�͐������邽�ߔ�����j�𗚂�', 
-                    '���p�����o���܁E���ݐ��E���o�C���o�b�e���[������', 
-                    '�ߏ��̕��⍂��҂ɐ��������ďo������', 
-                    '�A���_�[�p�X�i�~�j������Ĕ��ꏊ�i���j�֌�����' 
+                    '動きやすいスニーカー（長靴は水が入るため避ける）を履く', 
+                    '非常用持ち出し袋・飲み水・モバイルバッテリーを持つ', 
+                    '近所の方や高齢者に声をかけて出発する', 
+                    'アンダーパス（×）を避けて避難場所（避）へ向かう' 
                 ] 
             }, 
             orange: { 
-                badge: '��i0.5m�`3.0m�j�F1�K���v�E�������', 
+                badge: '橙（0.5m～3.0m）：1階水没・垂直避難', 
                 badgeClass: 'bg-orange-500 text-white', 
                 cardClass: 'bg-orange-50 border-orange-300', 
                 btnActiveClass: 'bg-orange-50 border-orange-400 text-orange-950 shadow
 sm ring-2 ring-orange-300', 
-                title: '1�K�����v���鋰�ꂠ��B2�K�ȏ�֔���', 
-                desc: '������V��t�߂܂ŐZ������z��ł��B���łɊO���댯�ȏꍇ�͖����ɊO�֏o
-���A�����̏�K�i2�K�ȏ�j�Ő����痣��Ĉ��S���m�ۂ��Ă��������B', 
+                title: '1階が水没する恐れあり。2階以上へ避難を', 
+                desc: '腰から天井付近まで浸水する想定です。すでに外が危険な場合は無理に外へ出
+ず、建物の上階（2階以上）で水から離れて安全を確保してください。', 
                 checks: [ 
-                    '�O���������Ă���Ƃ��͖����ɎԂ�k���ňړ����Ȃ�', 
-                    '���E�H���E�X�}�z�E�����d����������2�K�ȏ�ֈړ�����', 
-                    '�u���[�J�[�E�K�X�̌������m�F���A���S���m�ۂ���', 
-                    '����J�[�e����߁A�򗈕��ɔ�����' 
+                    '外が冠水しているときは無理に車や徒歩で移動しない', 
+                    '水・食料・スマホ・懐中電灯を持って2階以上へ移動する', 
+                    'ブレーカー・ガスの元栓を確認し、安全を確保する', 
+                    '窓やカーテンを閉め、飛来物に備える' 
                 ] 
             }, 
             red: { 
-                badge: '�ԁi3.0m�ȏ�j�F���O�̗����ނ�', 
+                badge: '赤（3.0m以上）：事前の立ち退き', 
                 badgeClass: 'bg-red-600 text-white', 
                 cardClass: 'bg-red-50 border-red-300', 
                 btnActiveClass: 'bg-red-50 border-red-500 text-red-950 shadow-sm ring-2 
 ring-red-300', 
-                title: '�[���ȐZ���E�Ɖ��|��̊댯�B���O�̗����ނ���', 
-                desc: '2�K�̌����܂Ő��v����\��������ɂ߂Ċ댯�ȋ��ł��B��J���{�i����
-��O�ɁA���O�̐e�ʑ��w��ً}���ꏊ�i���j�֕K�������ނ����Ă��������B', 
+                title: '深刻な浸水・家屋倒壊の危険。事前の立ち退きを', 
+                desc: '2階の軒下まで水没する可能性がある極めて危険な区域です。大雨が本格化す
+る前に、区域外の親戚宅や指定緊急避難場所（避）へ必ず立ち退き避難してください。', 
                 checks: [ 
-                    '�J�����܂�O�ɋ��O�̈��S�ȏꏊ�ֈړ����J�n����', 
-                    '�Ƒ�����͂̐l�Ɣ���E���ۘA����i�����L����', 
-                    '�M�d�i�E�����E��펝���o���܂�K���g�т���', 
-                    '���łɊ댯�ȏꍇ�͋߂��̊��Ȍ����̍ŏ�K�֑ޔ�����' 
+                    '雨が強まる前に区域外の安全な場所へ移動を開始する', 
+                    '家族や周囲の人と避難先・安否連絡手段を共有する', 
+                    '貴重品・常備薬・非常持ち出し袋を必ず携帯する', 
+                    'すでに危険な場合は近くの頑丈な建物の最上階へ退避する' 
                 ] 
             } 
         }; 
@@ -1258,7 +1258,7 @@ ring-red-300',
         function selectActionLevel(level) { 
             currentActionLevel = level; 
             const g = ACTION_GUIDES[level]; 
-            // �{�^���̌����ڍX�V 
+            // ボタンの見た目更新 
             ['yellow', 'orange', 'red'].forEach(lv => { 
                 const btn = document.getElementById(`act-btn-${lv}`); 
                 if (lv === level) { 
@@ -1269,7 +1269,7 @@ ring-red-300',
 white border-slate-200 text-slate-700 hover:bg-slate-50'; 
                 } 
             }); 
-            // �K�C�h�J�[�h�X�V 
+            // ガイドカード更新 
             const card = document.getElementById('action-guide-card'); 
             card.className = `rounded-xl p-4 border mb-4 transition-colors ${g.cardClass}
 `; 
@@ -1279,7 +1279,7 @@ black mb-2 ${g.badgeClass}`;
             badge.textContent = g.badge; 
             document.getElementById('action-title').textContent = g.title; 
             document.getElementById('action-desc').textContent = g.desc; 
-            // �`�F�b�N���X�g�Đ��� 
+            // チェックリスト再生成 
             const listEl = document.getElementById('checklist-items'); 
             listEl.innerHTML = g.checks.map((text, idx) => ` 
                 <label class="check-item flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 
@@ -1297,20 +1297,20 @@ span>
 input[type="checkbox"]'); 
             const checked = Array.from(boxes).filter(b => b.checked).length; 
             document.getElementById('checklist-progress').textContent = `${checked} / $
-{boxes.length} ����`; 
+{boxes.length} 完了`; 
         } 
         function resetChecklist() { 
             document.querySelectorAll('#checklist-items input[type="checkbox"]').forEach(b 
 => b.checked = false); 
             updateProgress(); 
         } 
-        // 6. ����@�\ 
+        // 6. 印刷機能 
         function printHazardMap() { 
-            // ����O�Ƀ}�b�v�T�C�Y���Čv�Z���Ċm���ɕ`�� 
+            // 印刷前にマップサイズを再計算して確実に描画 
             map.invalidateSize(); 
             setTimeout(() => window.print(), 150); 
         } 
-        // 7. �u�]���Ƃ̈Ⴂ�v���[�_������ 
+        // 7. 「従来との違い」モーダル制御 
         function openCompareModal() { 
             const m = document.getElementById('compare-modal'); 
             m.classList.remove('hidden'); 
@@ -1321,10 +1321,10 @@ input[type="checkbox"]');
             m.classList.add('hidden'); 
             m.classList.remove('flex'); 
         } 
-        // �����\�� 
+        // 初期表示 
         selectActionLevel('yellow'); 
-drawRouteFromCurrentLocation(currentLocation.lat, currentLocation.lng, '�����ʒu�F
-�啪�w���Ӂi�n�}�N���b�N�ŕύX�\�j'); 
+drawRouteFromCurrentLocation(currentLocation.lat, currentLocation.lng, '初期位置：
+大分駅周辺（地図クリックで変更可能）'); 
     </script> 
 </body> 
 </html>
